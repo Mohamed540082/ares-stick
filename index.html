@@ -89,13 +89,13 @@ nav button.on{color:var(--ac);background:var(--c2)}
 #toast.show{opacity:1}
 canvas#ec{width:100%;height:100%;object-fit:contain;display:block;touch-action:none}
 #editor .panel{height:24dvh}
-#tlw{flex:none;height:128px;overflow:auto;direction:ltr;background:#050c18;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+#tlw{flex:none;height:240px;overflow:auto;direction:ltr;background:#050c18;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 #tl{position:relative;min-width:100%}
 .rl{position:absolute;top:0;left:0;height:20px;touch-action:none;font-size:10px;color:var(--mu);background:#0a1830}
-.trk{position:absolute;height:26px;background:#0e1f38;border-radius:8px}
-.tb{position:absolute;height:26px;border-radius:8px;display:flex;align-items:center;font-size:11px;font-weight:800;color:#04121f;overflow:hidden;touch-action:none;border:2px solid transparent;white-space:nowrap;padding:0 24px}
+.trk{position:absolute;height:40px;background:#0e1f38;border-radius:10px}
+.tb{position:absolute;height:40px;border-radius:10px;display:flex;align-items:center;font-size:13px;font-weight:800;color:#04121f;overflow:hidden;touch-action:none;border:2px solid transparent;white-space:nowrap;padding:0 26px}
 .tb.sel{border-color:#fff}
-.tb i{position:absolute;top:0;bottom:0;width:22px;background:#0007}
+.tb i{position:absolute;top:0;bottom:0;width:26px;background:#0007}
 .tb.sel i{background:#000b}
 .tb i:after{content:"";position:absolute;top:6px;bottom:6px;left:9px;width:3px;border-radius:2px;background:#fffc}
 .tb .hl{left:0}.tb .hr{right:0}
@@ -114,6 +114,13 @@ canvas#ec{width:100%;height:100%;object-fit:contain;display:block;touch-action:n
 #editor .pb.sel{box-shadow:0 0 0 2px #22d3ee55}
 #ebody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 0 16px}
 #vedit{background:linear-gradient(135deg,#22d3ee,#7c5cff);border:0;color:#04121f}
+#sav{position:fixed;inset:0;z-index:90;background:#07101ff2;display:grid;place-items:center;color:#e8f6ff}
+#sav[hidden]{display:none}
+#sav .sv{display:grid;gap:16px;justify-items:center;text-align:center;width:min(86%,360px)}
+#sav b{font-size:20px}
+#sav small{color:#8db0d2;line-height:1.8}
+.pbar{width:100%;height:12px;border-radius:8px;background:#152a48;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:linear-gradient(135deg,#22d3ee,#7c5cff);transition:width .3s}
 canvas#vb{width:100%;height:110px;background:var(--c2);border-radius:14px;touch-action:none;display:block;margin-bottom:10px}
 </style>
 </head>
@@ -146,7 +153,7 @@ canvas#vb{width:100%;height:110px;background:var(--c2);border-radius:14px;touch-
     <h1>استوديو الستيكمان</h1>
     <p class="sub">اصنع فيديوهات ستيكمان متحركة بسهولة: اختر التعابير والخلفية والصوت، وسجّل الفيديو جاهزاً للنشر.</p>
   </div>
-  <button class="btn p" id="new" style="min-height:64px;font-size:20px">＋ إنشاء مشروع</button>
+  <button class="btn p" id="new" style="min-height:64px;font-size:20px">🎬 تصميم مقطع</button>
   <button class="btn" id="vedit" style="min-height:64px;font-size:20px">🎞️ تعديل داخل فيديو</button>
 </main>
 
@@ -168,22 +175,24 @@ canvas#vb{width:100%;height:110px;background:var(--c2);border-radius:14px;touch-
 </div>
 
 <div class="scr" id="editor" hidden>
-  <header><button class="btn" id="eback">→ العودة</button><div class="nm" id="enm">تعديل داخل فيديو</div><button class="btn p" id="eexp" hidden>⬇️ تصدير</button></header>
+  <header><button class="btn" id="eback">→ العودة</button><div class="nm" id="enm">تعديل داخل فيديو</div><button class="btn p" id="eexp" hidden>💾 حفظ المقطع</button></header>
   <section id="elib" style="flex:1;overflow-y:auto;padding:12px 16px 24px"></section>
   <div id="eedit" style="display:none;flex:1;min-height:0;flex-direction:column">
     <section class="stage"><canvas id="ec" width="720" height="1280"></canvas></section>
-    <div class="tr" style="padding-bottom:0"><button class="btn sq" id="epl" style="min-height:46px;width:46px">▶</button><span id="etm" style="flex:1;text-align:center;font-variant-numeric:tabular-nums;font-size:14px;color:var(--mu)">0:00</span><button class="chip" id="zo" style="min-height:40px;padding:0 12px">－</button><button class="chip" id="zi" style="min-height:40px;padding:0 12px">＋</button></div>
+    <div class="tr" style="padding-bottom:0"><button class="btn sq" id="epl" style="min-height:46px;width:46px">▶</button><button class="chip" id="eun" aria-label="رجوع" style="min-height:40px;padding:0 13px;font-size:22px">↶</button><button class="chip" id="ere" aria-label="تقدّم" style="min-height:40px;padding:0 13px;font-size:22px">↷</button><span id="etm" style="flex:1;text-align:center;font-variant-numeric:tabular-nums;font-size:14px;color:var(--mu)">0:00</span><button class="chip" id="zo" style="min-height:40px;padding:0 12px">－</button><button class="chip" id="zi" style="min-height:40px;padding:0 12px">＋</button></div>
     <div class="tr" id="nud" style="justify-content:center;gap:8px"><button class="chip" data-n="-1">⏪ 1ث</button><button class="chip" data-n="-0.1">◀ 0.1</button><button class="chip" data-n="0.1">0.1 ▶</button><button class="chip" data-n="1">1ث ⏩</button></div>
     <div id="tlw"><div id="tl"></div></div>
     <section class="panel"><div id="ebody"></div></section>
     <nav id="etabs"></nav>
   </div>
 </div>
+<div id="sav" hidden><div class="sv"><div style="font-size:46px">💾</div><b id="svt">كنحفظ المقطع...</b><div class="pbar"><i id="svb"></i></div><small>خلّي الشاشة مفتوحة حتى يكمل الحفظ، وغادي يتحفظ فجهازك وفالمكتبة.</small><button class="btn" id="svc">إلغاء</button></div></div>
 <div id="toast"></div>
 <input type="file" id="file" accept="image/*" hidden>
 <input type="file" id="vfile" accept="video/*" hidden>
 <input type="file" id="sfile" accept="image/*" hidden>
-<input type="file" id="ivfile" accept="video/*" hidden>
+<input type="file" id="ivfile" accept="video/*" multiple hidden>
+<input type="file" id="cifile" accept="image/*" multiple hidden>
 <input type="file" id="iafile" accept="audio/*" hidden>
 <input type="file" id="iifile" accept="image/*" hidden>
 <input type="file" id="icfile" accept="video/*" hidden>
@@ -536,106 +545,166 @@ const lib=(m,f)=>idb().then(d=>new Promise((res,rej)=>{const t=d.transaction('v'
 const libAdd=o=>lib('readwrite',s=>s.put(o)),libAll=()=>lib('readonly',s=>s.getAll()),libGet=id=>lib('readonly',s=>s.get(id)),libDel=id=>lib('readwrite',s=>s.delete(id));
 
 /* ===== محرر الفيديو ===== */
-const ec=$('#ec');let E=null,etab='add',ed=null,EAg,dg=null;
+const ec=$('#ec');let E=null,etab='clips',ed=null,EAg,dg=null;
 const fmtT=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const cl=(v,a,b)=>Math.min(b,Math.max(a,v)),r1=v=>Math.round(v*10)/10;
 function EA(){A();if(!EAg){EAg={g:ac.createGain(),d:ac.createMediaStreamDestination()};EAg.g.connect(ac.destination);EAg.g.connect(EAg.d)}return EAg}
 const wait=(v,ev,f)=>new Promise(r=>{v[ev]=()=>{v[ev]=null;r()};f()});
 const tmo=ms=>new Promise(r=>setTimeout(r,ms));
 async function fixDur(v){if(isFinite(v.duration))return;await Promise.race([new Promise(r=>{v.ontimeupdate=()=>{if(isFinite(v.duration)){v.ontimeupdate=null;r()}};v.currentTime=1e7}),tmo(3000)]);v.ontimeupdate=null;await Promise.race([wait(v,'onseeked',()=>v.currentTime=0),tmo(1500)])}
+/* المشغّل الرئيسي: ساعة خاصة بالتحرير (باش نخدمو بعدة لقطات) */
+function mkP(){const p={t:0,paused:true,_s:0,_a:0,play(){if(!p.paused)return;p.paused=false;p._s=performance.now();p._a=p.t},pause(){p.paused=true}};
+  Object.defineProperty(p,'currentTime',{get:()=>p.t,set:x=>{p.t=cl(+x||0,0,E.dur);if(!p.paused){p._s=performance.now();p._a=p.t}}});return p}
+/* اللقطات: فيديو / صورة / خلفية */
+const CC={vid:'#38bdf8',img:'#fbbf24',col:'#94a3b8'};
+const cd=c=>c.k=='vid'?(c.out-c.in)/c.sp:c.len;
+function lay(f){let s=0;E.cl.forEach(c=>{c.s0=s;s+=cd(c)});E.dur=Math.max(.5,s);if(f&&!E.pz)E.px=cl(($('#tlw').clientWidth-24)/E.dur,8,90);if(E.v.t>E.dur)E.v.t=E.dur}
+const clipAt=t=>{let r=E.cl[0];for(const c of E.cl){if(t>=c.s0-1e-6)r=c;else break}return r};
+function vc(v,url,name,sd,i,o){const x=EA(),g=ac.createGain();ac.createMediaElementSource(v).connect(g);g.connect(x.g);return{k:'vid',name,el:v,url,g,vl:1,sd,in:i,out:o,sp:1,fit:'contain',fl:'',tx:0,kb:0}}
+async function loadVid(blob,name,hint){const v=document.createElement('video');v.playsInline=true;v.preload='auto';const url=URL.createObjectURL(blob);v.src=url;
+  await new Promise((r,j)=>{v.onloadedmetadata=r;v.onerror=j});await fixDur(v);const sd=isFinite(v.duration)?v.duration:(hint||10);return vc(v,url,name,sd,0,sd)}
+async function loadImg(f){const im=new Image();im.src=URL.createObjectURL(f);await new Promise((r,j)=>{im.onload=r;im.onerror=j});return{k:'img',name:f.name.slice(0,14),el:im,len:10,fit:'cover',fl:'',tx:0,kb:0}}
+function cloneClip(c){if(c.k!='vid')return{...c};const v=document.createElement('video');v.playsInline=true;v.preload='auto';v.src=c.url;const n=vc(v,c.url,c.name,c.sd,c.in,c.out);n.vl=c.vl;n.sp=c.sp;n.fit=c.fit;n.fl=c.fl;n.tx=c.tx;n.kb=c.kb;return n}
+function setFm(f){E.fm=f;const c0=E.cl[0];let w=720,h=1280;if(f=='l'){w=1280;h=720}else if(f=='s'){w=h=720}else if(f=='o'&&c0&&c0.k=='vid'&&c0.el.videoWidth){const s=Math.min(1,1280/Math.max(c0.el.videoWidth,c0.el.videoHeight));w=Math.round(c0.el.videoWidth*s);h=Math.round(c0.el.videoHeight*s)}ec.width=w;ec.height=h}
+function hsnap(){const K=E.sk;return{cl:E.cl.map(c=>({...c})),au:E.au.map(x=>({...x})),ov:E.ov.map(o=>({...o})),sk:{segs:K.segs.map(x=>({...x})),col:K.col,hand:K.hand},fm:E.fm}}
+const hkey=x=>JSON.stringify(x,(k,v)=>k=='el'||k=='g'||k=='max'||k=='s0'?undefined:v);
+function hcommit(){if(!E||E.mr||!E.hu)return;const x=hsnap(),k=hkey(x);if(k==E.lk)return;E.hu.push(E.ls);if(E.hu.length>60)E.hu.shift();E.hr=[];E.ls=x;E.lk=k}
+function happ(x){E.cl=x.cl.map(c=>({...c}));E.au=x.au.map(a=>({...a}));E.ov=x.ov.map(o=>({...o}));E.sk.segs=x.sk.segs.map(a=>({...a}));E.sk.col=x.sk.col;E.sk.hand=x.sk.hand;if(E.fm!=x.fm)setFm(x.fm);E.ls=hsnap();E.lk=hkey(E.ls);E.cur=null;lay(1);erender();tlRender()}
+function undo(){if(!E||E.mr)return;hcommit();if(!E.hu.length)return toast('ما كاين والو باش نرجع ليه');E.hr.push(E.ls);happ(E.hu.pop())}
+function redo(){if(!E||E.mr)return;if(!E.hr.length)return toast('ما كاين والو باش نتقدم ليه');E.hu.push(E.ls);happ(E.hr.pop())}
+$('#eun').onclick=undo;$('#ere').onclick=redo;
+function startProj(cls,name,fm){closeE();
+  E={name,cl:cls,au:[],ov:[],cur:{k:'v',i:0},px:0,pz:0,dur:1,lvt:vt,rl:0,mr:null,fm:'p',hb:0,hc:0,sk:{col:COLS[0],hand:0,segs:[],from:1,S:mk()}};E.v=mkP();
+  $('#elib').style.display='none';$('#eedit').style.display='flex';$('#eexp').hidden=false;$('#eexp').textContent='💾 حفظ المقطع';$('#enm').textContent=name;
+  setFm(fm);lay(1);E.hu=[];E.hr=[];E.ls=hsnap();E.lk=hkey(E.ls);etab='clips';etabs();erender();tlRender()}
+async function addFiles(files,type){if(!files.length)return;toast('كنحمّل...');const out=[];
+  for(const f of files){try{out.push(type=='v'?await loadVid(f,f.name):await loadImg(f))}catch(e){toast('ملف ما تحمّلش')}}
+  if(!out.length)return;
+  if(!E){const k=out[0];return startProj(out,k.name,k.k=='vid'?'o':(k.el.naturalWidth>k.el.naturalHeight?'l':'p'))}
+  out.forEach(k=>{if(k.k=='img')k.len=5});addCl(out)}
+function addCl(arr){const i0=E.cl.length;E.cl.push(...arr);lay(1);E.cur={k:'v',i:i0};erender();tlRender();toast('تزادت اللقطة ✅')}
+async function openVid(blob,name,hint){try{toast('كنحمّل الفيديو...');const k=await loadVid(blob,name,hint);startProj([k],name,'o')}catch(err){toast('الفيديو ما تحمّلش')}}
 async function showLib(){
   closeE();$('#eedit').style.display='none';$('#elib').style.display='block';$('#eexp').hidden=true;$('#enm').textContent='تعديل داخل فيديو';
   let l=[];try{l=await libAll()}catch(e){}l.sort((a,b)=>b.t-a.t);
-  $('#elib').innerHTML='<button class="btn p" data-l="imp" style="width:100%;min-height:60px">📂 استيراد فيديو من الملفات</button><h3 style="margin-top:22px">الفيديوهات المسجّلة</h3>'+(l.length?l.map(o=>'<div class="li" style="margin-bottom:10px"><b>'+esc(o.name)+'</b><button class="btn p" style="min-height:44px" data-l="open" data-id="'+o.id+'">تعديل</button><button class="btn" style="min-height:44px" data-l="del" data-id="'+o.id+'">🗑</button></div>').join(''):'<p class="hint">ما كاين حتى فيديو مسجّل. سجّل فيديو من «إنشاء مشروع» وغادي يبان هنا.</p>');
+  $('#elib').innerHTML='<button class="btn p" data-l="imp" style="width:100%;min-height:60px">📂 استيراد فيديو (واحد أو بزاف)</button><div class="row" style="margin-top:12px"><button class="btn p" data-l="img" style="flex:1;min-height:56px">🖼️ بدء من صورة</button><button class="btn p" data-l="bg" style="flex:1;min-height:56px">🎨 بدء بخلفية</button></div><p class="hint">تقدر تبدا بصورة وتطوّل مدتها (15 أو 20 ثانية وأكثر)، وتزيد لقطات متتالية (فيديوهات، صور، خلفيات) باش تصاوب فيديو طويل.</p><h3 style="margin-top:22px">الفيديوهات المسجّلة</h3>'+(l.length?l.map(o=>'<div class="li" style="margin-bottom:10px"><b>'+esc(o.name)+'</b><button class="btn p" style="min-height:44px" data-l="open" data-id="'+o.id+'">تعديل</button><button class="btn" style="min-height:44px" data-l="del" data-id="'+o.id+'">🗑</button></div>').join(''):'<p class="hint">ما كاين حتى فيديو مسجّل. سجّل فيديو من «تصميم مقطع» وغادي يبان هنا.</p>');
 }
 $('#elib').onclick=async e=>{const b=e.target.closest('[data-l]');if(!b)return;const a=b.dataset.l,id=+b.dataset.id;
   if(a=='imp')$('#ivfile').click();
+  if(a=='img')$('#cifile').click();
+  if(a=='bg')startProj([{k:'col',name:'خلفية',bg:'white',len:10,fit:'cover',fl:'',tx:0,kb:0}],'مشروع جديد','p');
   if(a=='open'){const o=await libGet(id);if(o)openVid(o.blob,o.name,o.dur)}
   if(a=='del'){await libDel(id);showLib()}};
-$('#ivfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)openVid(f,f.name)};
+$('#ivfile').onchange=e=>{const fs=[...e.target.files];e.target.value='';addFiles(fs,'v')};
+$('#cifile').onchange=e=>{const fs=[...e.target.files];e.target.value='';addFiles(fs,'i')};
 $('#vedit').onclick=()=>{$('#home').hidden=true;$('#editor').hidden=false;showLib()};
 $('#eback').onclick=()=>{if(E&&E.mr&&E.mr.state=='recording')return toast('كيتصدّر الفيديو...');if(E)showLib();else{$('#editor').hidden=true;$('#home').hidden=false}};
-function closeE(){if(!E)return;E.v.pause();E.tr.slice(1).forEach(k=>k.el.pause());E.ov.forEach(o=>o.k=='vid'&&o.el.pause());E=null}
-async function openVid(blob,name,hint){
-  try{
-    toast('كنحمّل الفيديو...');const v=document.createElement('video');v.playsInline=true;v.preload='auto';const url=URL.createObjectURL(blob);v.src=url;
-    await new Promise((r,j)=>{v.onloadedmetadata=r;v.onerror=j});await fixDur(v);
-    const x=EA(),dur=isFinite(v.duration)?v.duration:(hint||10),g=ac.createGain();
-    ac.createMediaElementSource(v).connect(g);g.connect(x.g);
-    const s=Math.min(1,1280/Math.max(v.videoWidth,v.videoHeight));ec.width=Math.round(v.videoWidth*s);ec.height=Math.round(v.videoHeight*s);
-    closeE();E={v,dur,name,in:0,out:dur,tr:[{name:'🎬 الفيديو',g,vl:1}],ov:[],cur:{k:'v',i:0},px:0,lvt:vt,sk:{px:0,py:.1,zoom:.5,flip:0,col:COLS[0],hand:0,segs:[],from:1,S:mk()}};
-    v.onended=()=>{if(E&&E.mr)setTimeout(()=>E.mr&&E.mr.state=='recording'&&E.mr.stop(),400)};
-    $('#elib').style.display='none';$('#eedit').style.display='flex';$('#eexp').hidden=false;$('#eexp').textContent='⬇️ تصدير';$('#enm').textContent=name;
-    etab='add';etabs();erender();tlRender();
-  }catch(err){toast('الفيديو ما تحمّلش')}
-}
+function closeE(){if(!E)return;E.v.pause();E.cl.forEach(k=>k.el.pause&&k.el.pause());E.au.forEach(k=>k.el.pause());E.ov.forEach(o=>o.k=='vid'&&o.el.pause());E=null}
 /* التايملاين */
 function tlRender(){
-  if(!E)return;const tw=$('#tlw'),px=E.px||(E.px=cl((tw.clientWidth-24)/E.dur,20,90));let h='',r=0,tk='';
-  const blk=(k,i,row,a,b,col,txt)=>'<div class="tb'+(E.cur&&E.cur.k==k&&E.cur.i==i?' sel':'')+'" data-k="'+k+'" data-i="'+i+'" style="top:'+(24+row*30)+'px;left:'+a*px+'px;width:'+Math.max(72,(b-a)*px)+'px;background:'+col+'"><i class="hl"></i>'+esc(txt)+'<i class="hr"></i></div>';
+  if(!E)return;const px=E.px||20;let h='',r=0,tk='';
+  const blk=(k,i,row,a,b,col,txt)=>'<div class="tb'+(E.cur&&E.cur.k==k&&E.cur.i==i?' sel':'')+'" data-k="'+k+'" data-i="'+i+'" style="top:'+(24+row*48)+'px;left:'+a*px+'px;width:'+Math.max(72,(b-a)*px)+'px;background:'+col+'"><i class="hl"></i>'+esc(txt)+'<i class="hr"></i></div>';
+  const trk=row=>'<div class="trk" style="top:'+(24+row*48)+'px;width:'+E.dur*px+'px"></div>';
   const stp=px<30?5:px<55?2:1;for(let s=0;s<=E.dur;s+=stp)tk+='<span style="position:absolute;left:'+s*px+'px;top:0;border-left:1px solid #fff5;padding-left:3px;height:20px">'+fmtT(s)+'</span>';
-  h='<div class="rl" style="width:'+(E.dur*px+40)+'px">'+tk+'</div><div class="trk" style="top:24px;width:'+E.dur*px+'px"></div>'+blk('v',0,0,E.in,E.out,'#38bdf8','🎬 '+(E.out-E.in).toFixed(1)+'ث');
-  E.tr.slice(1).forEach((k,i)=>{r++;h+='<div class="trk" style="top:'+(24+r*30)+'px;width:'+E.dur*px+'px"></div>'+blk('a',i+1,r,k.start,k.start+k.len,'#34d399',k.name)});
-  E.ov.forEach((o,i)=>{r++;h+='<div class="trk" style="top:'+(24+r*30)+'px;width:'+E.dur*px+'px"></div>'+blk('o',i,r,o.t0,o.t1,o.k=='img'?'#f472b6':'#fb923c',(o.k=='img'?'🖼️ ':'🎞️ ')+(i+1))});
-  if(E.sk.segs.length){r++;h+='<div class="trk" style="top:'+(24+r*30)+'px;width:'+E.dur*px+'px"></div>'+E.sk.segs.map((q,i)=>blk('s',i,r,q.t0,q.t1,'#a78bfa',P[q.p].e+' '+P[q.p].n+(q.k?' 🗣️':''))).join('')}
-  const tl=$('#tl');tl.style.width=(E.dur*px+40)+'px';tl.style.height=(24+(r+1)*30+6)+'px';tl.innerHTML=h+'<div id="phd"><i></i><b></b></div>';
+  h='<div class="rl" style="width:'+(E.dur*px+40)+'px">'+tk+'</div>'+trk(0)+E.cl.map((c,i)=>blk('v',i,0,c.s0,c.s0+cd(c),CC[c.k],(c.k=='vid'?'🎬 ':c.k=='img'?'🖼️ ':'🎨 ')+(i+1)+' · '+cd(c).toFixed(1)+'ث')).join('');
+  E.au.forEach((k,i)=>{r++;h+=trk(r)+blk('a',i,r,k.start,k.start+k.len,'#34d399',k.name)});
+  E.ov.forEach((o,i)=>{r++;h+=trk(r)+blk('o',i,r,o.t0,o.t1,o.k=='img'?'#f472b6':o.k=='txt'?'#facc15':'#fb923c',o.k=='txt'?'🔤 '+(o.txt||'').slice(0,10):(o.k=='img'?'🖼️ ':'🎞️ ')+(i+1))});
+  if(E.sk.segs.length){r++;h+=trk(r)+E.sk.segs.map((q,i)=>blk('s',i,r,q.t0,q.t1,'#a78bfa',P[q.p].e+' '+P[q.p].n+(q.k?' 🗣️':''))).join('')}
+  const tl=$('#tl');tl.style.width=(E.dur*px+40)+'px';tl.style.height=(24+(r+1)*48+6)+'px';tl.innerHTML=h+'<div id="phd"><i></i><b></b></div>';
 }
 const seekX=e=>{const r=$('#tl').getBoundingClientRect();E.v.currentTime=cl((e.clientX-r.left)/E.px,0,E.dur)};
-const snapI=(k,i)=>k=='v'?{in:E.in,out:E.out}:k=='a'?{s:E.tr[i].start,l:E.tr[i].len,f:E.tr[i].off||0}:k=='o'?{a:E.ov[i].t0,b:E.ov[i].t1}:{a:E.sk.segs[i].t0,b:E.sk.segs[i].t1};
+const snapI=(k,i)=>{if(k=='v'){const q=E.cl[i];return{s:q.s0,in:q.in,out:q.out,L:cd(q)}}if(k=='a'){const q=E.au[i];return{s:q.start,l:q.len,f:q.off||0}}if(k=='o'){const q=E.ov[i];return{a:q.t0,b:q.t1}}const q=E.sk.segs[i];return{a:q.t0,b:q.t1}};
 $('#tl').onpointerdown=e=>{if(!E)return;const tl=e.currentTarget,b=e.target.closest('.tb');
   if(e.target.closest('.rl')||e.target.closest('#phd')){tl.setPointerCapture(e.pointerId);dg={ruler:1};return seekX(e)}
   if(!b)return;tl.setPointerCapture(e.pointerId);const k=b.dataset.k,i=+b.dataset.i,m=e.target.classList.contains('hl')?'l':e.target.classList.contains('hr')?'r':'m';
-  E.cur={k,i};dg={k,i,m,x:e.clientX,o:snapI(k,i)};const nt=k=='s'?'sk':'ed';if(etab!=nt){etab=nt;etabs()}erender();tlRender()};
+  E.cur={k,i};dg={k,i,m,x:e.clientX,o:snapI(k,i)};const nt=k=='s'?'sk':'ed';if(etab!=nt){etab=nt;etabs()}erender();tlRender();dg.el=$('#tl').querySelector('.tb[data-k="'+k+'"][data-i="'+i+'"]')};
 $('#tl').onpointermove=e=>{if(!dg||!E)return;if(dg.ruler)return seekX(e);const d=(e.clientX-dg.x)/E.px,o=dg.o,m=dg.m,k=dg.k,ph=E.v.currentTime;
-  /* السحب يلتصق بمكان المؤشر (الخط الأبيض) */
   const sn=v=>r1(Math.abs(v-ph)<10/E.px?ph:v);
-  if(k=='v'){if(m=='l')E.in=cl(sn(o.in+d),0,E.out-.5);if(m=='r')E.out=cl(sn(o.out+d),E.in+.5,E.dur)}
-  if(k=='a'){const q=E.tr[dg.i];
+  if(k=='v'){const q=E.cl[dg.i];
+    if(m=='m'){dg.dx=e.clientX-dg.x;if(dg.el)dg.el.style.transform='translateX('+dg.dx+'px)';return}
+    if(m=='l'){const s=sn(o.s+d)-o.s;if(q.k=='vid')q.in=r1(cl(o.in+s*q.sp,0,o.out-.5*q.sp));else q.len=r1(cl(o.L-s,.5,600))}
+    if(m=='r'){const s=sn(o.s+o.L+d)-(o.s+o.L);if(q.k=='vid')q.out=r1(cl(o.out+s*q.sp,o.in+.5*q.sp,q.sd));else q.len=r1(cl(o.L+s,.5,600))}
+    lay()}
+  if(k=='a'){const q=E.au[dg.i];
     if(m=='l'){const nd=cl(sn(o.s+d)-o.s,Math.max(-o.s,-o.f),o.l-.3);q.start=r1(o.s+nd);q.off=o.f+nd;q.len=r1(o.l-nd)}
     else if(m=='r')q.len=cl(sn(o.s+o.l+d)-o.s,.3,(q.max||99)-(q.off||0));
     else q.start=Math.max(0,sn(o.s+d))}
   if(k=='o'||k=='s'){const q=k=='o'?E.ov[dg.i]:E.sk.segs[dg.i],a='t0',b='t1';
     if(m=='l')q[a]=cl(sn(o.a+d),0,q[b]-.3);else if(m=='r')q[b]=cl(sn(o.b+d),q[a]+.3,E.dur);else{const w=o.b-o.a,s0=cl(sn(o.a+d),0,E.dur-w);q[a]=s0;q[b]=r1(s0+w)}}
   tlRender()};
-$('#tl').onpointerup=$('#tl').onpointercancel=()=>{if(dg&&dg.k=='s'&&E){const q=E.sk.segs[dg.i];E.sk.segs.sort((a,b)=>a.t0-b.t0);E.cur.i=E.sk.segs.indexOf(q);tlRender()}const was=dg&&!dg.ruler;dg=null;if(was)erender()};
+$('#tl').onpointerup=$('#tl').onpointercancel=()=>{const d=dg;dg=null;if(!d||!E||d.ruler)return;
+  if(d.k=='v'&&d.m=='m'){if(Math.abs(d.dx||0)>6){const q=E.cl[d.i],ctr=d.o.s+d.o.L/2+d.dx/E.px;let idx=0;E.cl.forEach(x=>{if(x!==q&&x.s0+cd(x)/2<ctr)idx++});E.cl.splice(d.i,1);E.cl.splice(idx,0,q);E.cur={k:'v',i:idx};lay()}tlRender();erender();return}
+  if(d.k=='s'){const q=E.sk.segs[d.i];E.sk.segs.sort((a,b)=>a.t0-b.t0);E.cur.i=E.sk.segs.indexOf(q);tlRender()}
+  erender()};
 $('#nud').onclick=e=>{const b=e.target.closest('[data-n]');if(!b||!E)return;E.v.pause();E.v.currentTime=cl(r1(E.v.currentTime+ +b.dataset.n),0,E.dur)};
-$('#zi').onclick=()=>{if(E){E.px=Math.min(160,E.px*1.4);tlRender()}};$('#zo').onclick=()=>{if(E){E.px=Math.max(8,E.px/1.4);tlRender()}};
-function sync(t){
-  const v=E.v,pl=!v.paused&&!v.ended;
-  E.tr.forEach((k,i)=>{k.g.gain.setTargetAtTime(k.vl,ac.currentTime,.04);
-    if(i){const a=k.el,d=t-k.start,rt=d+(k.off||0),on=pl&&d>=0&&d<k.len&&rt<(a.duration||1e9);if(on){if(a.paused||Math.abs(a.currentTime-rt)>.35){a.currentTime=rt;a.play().catch(()=>{})}}else if(!a.paused)a.pause()}});
-  E.ov.forEach(o=>{if(o.k!='vid')return;const on=pl&&t>=o.t0&&t<=o.t1;if(on){if(o.el.paused)o.el.play().catch(()=>{})}else if(!o.el.paused)o.el.pause()});
-}
-function ow(o){const el=o.el,nw=el.videoWidth||el.naturalWidth||1,bw=o.s*ec.width;return[bw,bw*(el.videoHeight||el.naturalHeight||1)/nw]}
+$('#zi').onclick=()=>{if(E){E.pz=1;E.px=Math.min(160,E.px*1.4);tlRender()}};$('#zo').onclick=()=>{if(E){E.pz=1;E.px=Math.max(4,E.px/1.4);tlRender()}};
+/* الفلاتر والرسم */
+function flt(c,w,h,f){if(!f)return;c.save();
+  if(f=='bw'||f=='sepia'){c.globalCompositeOperation='saturation';c.fillStyle='#fff';c.fillRect(0,0,w,h);if(f=='sepia'){c.globalCompositeOperation='multiply';c.fillStyle='#d9b98a';c.fillRect(0,0,w,h)}}
+  else if(f=='warm'||f=='cool'){c.globalCompositeOperation='soft-light';c.globalAlpha=.6;c.fillStyle=f=='warm'?'#ff9a3c':'#3c8cff';c.fillRect(0,0,w,h)}
+  else if(f=='vig'){const g=c.createRadialGradient(w/2,h/2,Math.min(w,h)*.3,w/2,h/2,Math.max(w,h)*.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.7)');c.fillStyle=g;c.fillRect(0,0,w,h)}
+  c.restore()}
+function fitDraw(c,el,w,h,fit,z){const sw=el.videoWidth||el.naturalWidth,sh=el.videoHeight||el.naturalHeight;if(!sw||!sh)return;const s=(fit=='cover'?Math.max(w/sw,h/sh):Math.min(w/sw,h/sh))*z;c.drawImage(el,(w-sw*s)/2,(h-sh*s)/2,sw*s,sh*s)}
+function drawClip(c,w,h,t){const k=clipAt(t),lt=t-k.s0,L=cd(k);c.fillStyle='#000';c.fillRect(0,0,w,h);
+  if(k.k=='col')bgd(c,w,h,k.bg);else fitDraw(c,k.el,w,h,k.fit,k.kb?1+.18*Math.min(1,lt/L):1);
+  flt(c,w,h,k.fl);
+  if(k.tx){const a=1-Math.min(1,lt/.5,(L-lt)/.5);if(a>0){c.globalAlpha=Math.min(1,a);c.fillStyle='#000';c.fillRect(0,0,w,h);c.globalAlpha=1}}}
+function drawTxt(c,o,w,h,bw,bh){const fs=o.s*Math.min(w,h)*.07;c.save();c.textAlign='center';c.textBaseline='middle';
+  if(o.bg){c.fillStyle='#000000b0';c.beginPath();c.roundRect(o.x*w-bw/2,o.y*h-bh/2,bw,bh,bh/3);c.fill()}
+  c.fillStyle=o.col;c.font='800 '+fs+'px Tajawal,sans-serif';c.fillText(o.txt||'',o.x*w,o.y*h);c.restore()}
+/* مزامنة الفيديوهات والصوت */
+function msync(t,pl){const a=clipAt(t),nx=E.cl[E.cl.indexOf(a)+1];
+  E.cl.forEach(k=>{if(k.k!='vid')return;k.g.gain.setTargetAtTime(k.vl,ac.currentTime,.04);const el=k.el;
+    if(k===a){const rt=k.in+(t-k.s0)*k.sp;el.playbackRate=k.sp;
+      if(pl){if(el.paused||Math.abs(el.currentTime-rt)>.35){el.currentTime=rt;el.play().catch(()=>{})}}
+      else{if(!el.paused)el.pause();if(Math.abs(el.currentTime-rt)>.04&&!el.seeking)el.currentTime=rt}}
+    else{if(!el.paused)el.pause();if(pl&&k===nx&&k.s0-t<.6&&Math.abs(el.currentTime-k.in)>.05&&!el.seeking)el.currentTime=k.in}})}
+function sync(t){const pl=!E.v.paused;
+  E.au.forEach(k=>{k.g.gain.setTargetAtTime(k.vl,ac.currentTime,.04);const a=k.el,d=t-k.start,rt=d+(k.off||0),on=pl&&d>=0&&d<k.len&&rt<(a.duration||1e9);if(on){if(a.paused||Math.abs(a.currentTime-rt)>.35){a.currentTime=rt;a.play().catch(()=>{})}}else if(!a.paused)a.pause()});
+  E.ov.forEach(o=>{if(o.k!='vid')return;const on=pl&&t>=o.t0&&t<=o.t1;if(on){if(o.el.paused)o.el.play().catch(()=>{})}else if(!o.el.paused)o.el.pause()})}
+function ow(o){if(o.k=='txt'){const c=ec.getContext('2d'),fs=o.s*Math.min(ec.width,ec.height)*.07;c.save();c.font='800 '+fs+'px Tajawal,sans-serif';const w=c.measureText(o.txt||' ').width;c.restore();return[w+fs*1.2,fs*1.9]}
+  const el=o.el,nw=el.videoWidth||el.naturalWidth||1,bw=o.s*ec.width;return[bw,bw*(el.videoHeight||el.naturalHeight||1)/nw]}
 function edraw(){
-  const v=E.v,c=ec.getContext('2d'),w=ec.width,h=ec.height,t=v.currentTime;
-  if(!v.paused&&t>=E.out-.03){v.pause();if(E.mr)setTimeout(()=>E.mr&&E.mr.state=='recording'&&E.mr.stop(),400)}
-  c.fillStyle='#000';c.fillRect(0,0,w,h);c.drawImage(v,0,0,w,h);
-  E.ov.forEach((o,i)=>{if(t<o.t0||t>o.t1)return;const[bw,bh]=ow(o);c.drawImage(o.el,o.x*w-bw/2,o.y*h-bh/2,bw,bh);
+  const p=E.v,c=ec.getContext('2d'),w=ec.width,h=ec.height;
+  if(!p.paused){const n=p._a+(performance.now()-p._s)/1000;if(n>=E.dur){p.t=E.dur;p.paused=true;if(E.mr)setTimeout(()=>E.mr&&E.mr.state=='recording'&&E.mr.stop(),400)}else p.t=n}
+  const t=p.t;
+  drawClip(c,w,h,t);
+  E.ov.forEach((o,i)=>{if(t<o.t0||t>o.t1)return;const[bw,bh]=ow(o);if(o.k=='txt')drawTxt(c,o,w,h,bw,bh);else c.drawImage(o.el,o.x*w-bw/2,o.y*h-bh/2,bw,bh);
     if(E.cur&&E.cur.k=='o'&&E.cur.i==i&&!E.mr){c.strokeStyle='#22d3ee';c.lineWidth=4;c.setLineDash([12,8]);c.strokeRect(o.x*w-bw/2,o.y*h-bh/2,bw,bh);c.setLineDash([])}});
-  skDraw(c,t);
-  sync(t);
-  $('#epl').textContent=v.paused?'▶':'⏸';$('#etm').textContent=fmtT(t)+' / '+fmtT(E.dur);
-  const ph=$('#phd');if(ph){ph.style.left=t*E.px+'px';const tw=$('#tlw'),x=t*E.px;if(!v.paused&&!dg&&(x<tw.scrollLeft||x>tw.scrollLeft+tw.clientWidth-30))tw.scrollLeft=x-40}
-  if(E.mr)$('#eexp').textContent='⏺ '+Math.round((t-E.in)/(E.out-E.in)*100)+'%';
+  skDraw(c,t);skFrame(c,w,h,t);msync(t,!p.paused);sync(t);
+  $('#epl').textContent=p.paused?'▶':'⏸';$('#etm').textContent=fmtT(t)+' / '+fmtT(E.dur);
+  const ph=$('#phd');if(ph){ph.style.left=t*E.px+'px';const tw=$('#tlw'),x=t*E.px;if(!p.paused&&!dg&&(x<tw.scrollLeft||x>tw.scrollLeft+tw.clientWidth-30))tw.scrollLeft=x-40}
+  if(E.mr){const pc=Math.round(t/E.dur*100);$('#svb').style.width=pc+'%';$('#svt').textContent='كنحفظ المقطع... '+pc+'%';$('#eexp').textContent='💾 '+pc+'%'}
+  else{const n=performance.now();if(!dg&&!ed&&!ep.size&&n-E.hb>400&&n-E.hc>250){E.hc=n;hcommit()}$('#eun').style.opacity=E.hu.length?1:.4;$('#ere').style.opacity=E.hr.length?1:.4}
 }
 (function eloop(){if(E&&!$('#editor').hidden)edraw();requestAnimationFrame(eloop)})();
-$('#epl').onclick=()=>{if(!E)return;A();const v=E.v;if(v.paused){if(v.currentTime>=E.out-.05||v.currentTime<E.in)v.currentTime=E.in;v.play()}else v.pause()};
+$('#epl').onclick=()=>{if(!E)return;A();const v=E.v;if(v.paused){if(v.currentTime>=E.dur-.05)v.currentTime=0;v.play()}else v.pause()};
 const epos=e=>{const r=ec.getBoundingClientRect(),s=Math.min(r.width/ec.width,r.height/ec.height),cw=ec.width*s,ch=ec.height*s;return[(e.clientX-r.left-(r.width-cw)/2)/cw,(e.clientY-r.top-(r.height-ch)/2)/ch]};
 const ep=new Map();let epd=0;
-ec.onpointerdown=e=>{if(!E)return;ec.setPointerCapture(e.pointerId);const[x,y]=epos(e),t=E.v.currentTime,K=E.sk;ep.set(e.pointerId,[x,y]);E.skd=0;
+function skGeo(q){const S=E.sk.S;return S.i?{x:S.xx,y:S.yy,z:S.zm}:{x:q.x,y:q.y,z:q.z}}
+function skBox(q,w,h){const g=skGeo(q),k=Math.min(w/360,h/440)*g.z,cx=w/2+g.x*w,cy=h/2+g.y*h;return{k,cx,cy,x0:cx-115*k,x1:cx+115*k,y0:cy-225*k,y1:cy+190*k}}
+function skFrame(c,w,h,t){const q=skAt(t);if(!q||E.mr)return;const b=skBox(q,w,h),on=E.cur&&E.cur.k=='s'&&E.sk.segs[E.cur.i]===q,r=Math.max(14,w/42);
+  c.save();c.strokeStyle=on?'#22d3ee':'#22d3ee99';c.lineWidth=Math.max(3,w/220)*(on?1.5:1);c.setLineDash([14,9]);c.strokeRect(b.x0,b.y0,b.x1-b.x0,b.y1-b.y0);c.setLineDash([]);
+  [[b.x0,b.y0],[b.x1,b.y0],[b.x0,b.y1],[b.x1,b.y1]].forEach(([x,y])=>{c.beginPath();c.arc(x,y,r,0,7);c.fillStyle='#fff';c.fill();c.lineWidth=Math.max(3,w/200);c.strokeStyle='#22d3ee';c.stroke()});c.restore()}
+function skPrep(q){const K=E.sk,t=r1(E.v.currentTime);if(K.from&&t>q.t0+.2&&t<q.t1-.2){const n={...q,t0:t};q.t1=t;K.segs.push(n);q=n}skSort(q);return q}
+function skDragPrep(){if(E.skp)return;E.skp=1;skPrep(E.sk.segs[E.cur.i]);tlRender();erender()}
+ec.onpointerdown=e=>{if(!E)return;ec.setPointerCapture(e.pointerId);const[x,y]=epos(e),t=E.v.currentTime;ep.set(e.pointerId,[x,y]);E.skd=0;E.skp=0;
   if(ep.size>1){ed=null;epd=0;return}
   const sg=skAt(t);
-  if(sg){const w=ec.width,h=ec.height,k=Math.min(w/360,h/440)*K.zoom,cx=w/2+K.px*w,cy=h/2+K.py*h+16*k;if(Math.abs(x*w-cx)<105*k&&Math.abs(y*h-cy)<185*k){E.skd=1;ed=[x,y];E.cur={k:'s',i:K.segs.indexOf(sg)};etab='sk';etabs();erender();tlRender();return}}
+  if(sg){const w=ec.width,h=ec.height,b=skBox(sg,w,h),px=x*w,py=y*h,hr=Math.max(46,w/16),my=(b.y0+b.y1)/2;
+    const cr=[[b.x0,b.y0],[b.x1,b.y0],[b.x0,b.y1],[b.x1,b.y1]].some(([a,d])=>Math.hypot(px-a,py-d)<hr),inb=px>b.x0&&px<b.x1&&py>b.y0&&py<b.y1;
+    if(cr||inb){E.skd=cr?2:1;ed=[x,y];E.sk0={cx:b.cx,cy:my,d:Math.max(30,Math.hypot(px-b.cx,py-my)),z:sg.z};E.cur={k:'s',i:E.sk.segs.indexOf(sg)};etab='sk';etabs();erender();tlRender();return}}
   for(let i=E.ov.length-1;i>=0;i--){const o=E.ov[i];if(t<o.t0||t>o.t1)continue;const[bw,bh]=ow(o);if(Math.abs(x-o.x)<bw/ec.width/2&&Math.abs(y-o.y)<bh/ec.height/2){E.cur={k:'o',i};ed=[x,y];etab='ed';etabs();erender();tlRender();break}}};
 ec.onpointermove=e=>{if(!E||!ep.has(e.pointerId))return;const p=epos(e);ep.set(e.pointerId,p);
-  /* قرص بصبعين: تكبير/تصغير الصورة أو الستيكرمان المحدّد */
   if(ep.size==2){const a=[...ep.values()],d=Math.hypot((a[0][0]-a[1][0])*ec.width,(a[0][1]-a[1][1])*ec.height);
-    if(epd){const r=d/epd,c=E.cur;if(c&&c.k=='o'){const o=E.ov[c.i];o.s=cl(o.s*r,.05,1.5)}else if(c&&c.k=='s')E.sk.zoom=cl(E.sk.zoom*r,.2,1.5)}epd=d;return}
-  if(!ed)return;const[x,y]=p;if(E.skd){E.sk.px+=x-ed[0];E.sk.py+=y-ed[1]}else if(E.cur&&E.cur.k=='o'){const o=E.ov[E.cur.i];o.x+=x-ed[0];o.y+=y-ed[1]}ed=[x,y]};
+    if(epd){const r=d/epd,c=E.cur;if(c&&c.k=='o'){const o=E.ov[c.i];o.s=cl(o.s*r,.05,o.k=='txt'?3:1.5)}else if(c&&c.k=='s'){E.skd=3;skDragPrep();const q=E.sk.segs[E.cur.i];q.z=cl(q.z*r,.15,2.5)}}epd=d;return}
+  if(!ed)return;const[x,y]=p;
+  if(E.skd==1||E.skd==2){skDragPrep();const q=E.sk.segs[E.cur.i];
+    if(E.skd==1){q.x+=x-ed[0];q.y+=y-ed[1]}else{const w=ec.width,h=ec.height,k0=E.sk0,d=Math.hypot(x*w-k0.cx,y*h-k0.cy);q.z=cl(k0.z*d/k0.d,.15,2.5)}}
+  else if(E.cur&&E.cur.k=='o'){const o=E.ov[E.cur.i];o.x+=x-ed[0];o.y+=y-ed[1]}ed=[x,y]};
 ec.onpointerup=ec.onpointercancel=e=>{ep.delete(e.pointerId);epd=0;ed=null;if(E)E.skd=0};
 /* ستيكرمان */
-function mk(){const g=P[0];return{cur:{la:g.la.slice(),ra:g.ra.slice(),ll:g.ll.slice(),rl:g.rl.slice(),tl:0,lk:0},vel:{la:[0,0],ra:[0,0],ll:[0,0],rl:[0,0],tl:0,lk:0},ww:0,wv:0,ph:0,env:0,ev:0,an:'',tk:0,tv:0}}
+function mk(){const g=P[0];return{cur:{la:g.la.slice(),ra:g.ra.slice(),ll:g.ll.slice(),rl:g.rl.slice(),tl:0,lk:0},vel:{la:[0,0],ra:[0,0],ll:[0,0],rl:[0,0],tl:0,lk:0},ww:0,wv:0,ph:0,env:0,ev:0,an:'',tk:0,tv:0,i:0,zm:.5,zv:0,xx:0,xv:0,yy:0,yv:0}}
 function step(S,g,talk,dt){let r;const cu=S.cur,ve=S.vel,walking=g.a=='walkl';
   for(const k of['la','ra','ll','rl'])for(let i=0;i<2;i++){r=sd(cu[k][i],ve[k][i],g[k][i],dt,.2);cu[k][i]=r[0];ve[k][i]=r[1]}
   r=sd(cu.tl,ve.tl,g.tl,dt,.25);cu.tl=r[0];ve.tl=r[1];r=sd(cu.lk,ve.lk,g.lk||0,dt,.3);cu.lk=r[0];ve.lk=r[1];
@@ -643,29 +712,42 @@ function step(S,g,talk,dt){let r;const cu=S.cur,ve=S.vel,walking=g.a=='walkl';
   const aN=(g.a&&!walking)?g.a:'';if(aN)S.an=aN;r=sd(S.env,S.ev,aN?1:0,dt,.25);S.env=cl(r[0],0,1);S.ev=r[1];if(!aN&&S.env<.003)S.an='';
   r=sd(S.tk,S.tv,talk?1:0,dt,.12);S.tk=cl(r[0],0,1);S.tv=r[1];
   return{...cu,f:g.f,p:g.p,a:S.an,ww:S.ww,ph:S.ph,env:S.env,tk:S.tk}}
-/* المقطع النشط وقت t (آخر مقطع بدأ وما زال ساري) */
 function skAt(t){let q=null;for(const a of E.sk.segs)if(t>=a.t0-.001&&t<a.t1)q=a;return q}
-function skDraw(c,t){const K=E.sk,q=skAt(t);if(!q){K.S=mk();E.lvt=vt;return}const dt=cl(vt-E.lvt,0,.1);E.lvt=vt;
-  fig(c,step(K.S,P[q.p],q.k,dt),{bg:'',zoom:K.zoom,px:K.px,py:K.py,flip:K.flip,shadow:0,col:K.col,hand:K.hand,txt:''},vt,0)}
+function skDraw(c,t){const K=E.sk,q=skAt(t);if(!q){K.S=mk();E.lvt=vt;return}const S=K.S,dt=cl(vt-E.lvt,0,.1);E.lvt=vt;
+  if(!S.i||E.skd){S.i=1;S.zm=q.z;S.xx=q.x;S.yy=q.y;S.zv=S.xv=S.yv=0}
+  else{let r=sd(S.zm,S.zv,q.z,dt,.3);S.zm=r[0];S.zv=r[1];r=sd(S.xx,S.xv,q.x,dt,.3);S.xx=r[0];S.xv=r[1];r=sd(S.yy,S.yv,q.y,dt,.3);S.yy=r[0];S.yv=r[1]}
+  fig(c,step(S,P[q.p],q.k,dt),{bg:'',zoom:S.zm,px:S.xx,py:S.yy,flip:q.f,shadow:0,col:K.col,hand:K.hand,txt:''},vt,0)}
 const skSort=q=>{const S=E.sk.segs;S.sort((a,b)=>a.t0-b.t0);E.cur={k:'s',i:S.indexOf(q)}};
-/* اختيار المقطع: المحدّد، أو اللي كيغطي المؤشر */
 function skSel(){const K=E.sk;if(E.cur&&E.cur.k=='s'&&K.segs[E.cur.i])return K.segs[E.cur.i];const q=skAt(E.v.currentTime);if(q){skSort(q);return q}toast('زيد ستيكرمان أولا');return null}
-function skAdd(){const K=E.sk,t0=cl(r1(E.v.currentTime),0,Math.max(0,E.dur-.5)),q={t0,t1:r1(Math.min(E.dur,t0+3)),p:0,k:0};K.segs.push(q);skSort(q);etab='sk';etabs();erender();tlRender()}
-/* تطبيق تغيير (تعبير/كلام) — إلا كان المؤشر وسط المقطع كيتقسم ويتطبق من المؤشر */
+function skAdd(){const K=E.sk,t0=cl(r1(E.v.currentTime),0,Math.max(0,E.dur-.5)),pv=[...K.segs].reverse().find(x=>x.t0<=t0)||{x:0,y:.1,z:.5,f:0},q={t0,t1:r1(Math.min(E.dur,t0+3)),p:0,k:1,x:pv.x,y:pv.y,z:pv.z,f:pv.f};K.segs.push(q);skSort(q);etab='sk';etabs();erender();tlRender()}
+function skEdit(f,burst){let q=skSel();if(!q)return;const n=performance.now();if(!burst||n-(E.skbt||0)>700)q=skPrep(q);E.skbt=n;f(q);if(burst)tlRender();else{erender();tlRender()}}
 function skApply(f){let q=skSel();if(!q)return;const K=E.sk,t=r1(E.v.currentTime);
-  if(K.from&&t>q.t0+.2&&t<q.t1-.2){const n={t0:t,t1:q.t1,p:q.p,k:q.k};q.t1=t;K.segs.push(n);q=n}
+  if(K.from&&t>q.t0+.2&&t<q.t1-.2){const n={...q,t0:t};q.t1=t;K.segs.push(n);q=n}
   f(q);skSort(q);erender();tlRender()}
-function skSplit(){const q=skSel();if(!q)return;const t=r1(E.v.currentTime);if(t<=q.t0+.2||t>=q.t1-.2)return toast('حط المؤشر وسط المقطع');const n={t0:t,t1:q.t1,p:q.p,k:q.k};q.t1=t;E.sk.segs.push(n);skSort(n);erender();tlRender()}
+function skSplit(){const q=skSel();if(!q)return;const t=r1(E.v.currentTime);if(t<=q.t0+.2||t>=q.t1-.2)return toast('حط المؤشر وسط المقطع');const n={...q,t0:t};q.t1=t;E.sk.segs.push(n);skSort(n);erender();tlRender()}
 /* اللوحة السفلية */
-const ETABS=[['add','إضافة','➕'],['ed','تعديل المحدد','✂️'],['sk','ستيكرمان','🧍']];
+const ETABS=[['clips','اللقطات','🎬'],['add','إضافة','➕'],['ed','تعديل المحدد','✂️'],['sk','ستيكرمان','🧍']];
 function etabs(){$('#etabs').innerHTML=ETABS.map(t=>'<button class="'+(t[0]==etab?'on':'')+'" data-t="'+t[0]+'"><span>'+t[2]+'</span>'+t[1]+'</button>').join('')}
 $('#etabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){etab=b.dataset.t;etabs();erender();$('#ebody').scrollTop=0}};
 const num=(f,v,mn)=>'<input class="ti ni" type="number" step="0.1" min="'+(mn||0)+'" data-f="'+f+'" value="'+(+v).toFixed(1)+'">';
-function edHtml(){const c=E.cur;if(!c||c.k=='s')return'<p class="hint">اضغط على عنصر فالتايملاين (فيديو، صوت، صورة أو مقطع) باش تعدّلو.</p>';
+const CHS=(a,l,c)=>l.map(([v,t])=>chip(a,v,t,c==v)).join('');
+const FLS=[['','بدون'],['bw','⚫ أبيض وأسود'],['sepia','🟤 قديم'],['warm','🟠 دافئ'],['cool','🔵 بارد'],['vig','🔲 إطار داكن']];
+function edHtml(){const c=E.cur;if(!c||c.k=='s')return'<p class="hint">اضغط على عنصر فالتايملاين (لقطة، صوت، صورة، نص أو مقطع) باش تعدّلو.</p>';
   const sta='<button class="chip" data-a="cin">✂️ ابدأ من هنا</button>',stop='<button class="chip" data-a="cout">✂️ وقّف هنا</button>',del='<button class="chip" data-a="del">🗑 حيّد</button>';
-  if(c.k=='v')return'<h3>المقطع: '+(E.out-E.in).toFixed(1)+' ث من '+E.dur.toFixed(1)+'</h3><div class="row">'+sta+stop+'<button class="chip" data-a="cfull">↺ كامل</button></div><h3>صوت الفيديو</h3><input type="range" id="vl" min="0" max="100" value="'+Math.round(E.tr[0].vl*100)+'"><p class="hint">جرّ حافة المقطع فالتايملاين باش تنقص أو تزيد المدة. الحافة كتلتصق بالخط الأبيض (المؤشر).</p>';
-  if(c.k=='a'){const q=E.tr[c.i];return'<h3>'+esc(q.name)+'</h3><div class="li">يبدأ '+num('start',q.start)+' المدة '+num('len',q.len,.3)+' ث</div><h3>الصوت</h3><input type="range" id="vl" min="0" max="100" value="'+Math.round(q.vl*100)+'"><div class="row" style="margin-top:12px">'+sta+stop+del+'</div><p class="hint">جرّ وسط الصوت باش تحرّكو، وجرّ الحافة باش تقصّو. حط المؤشر فالمكان اللي بغيتي وضغط «ابدأ/وقّف هنا».</p>'}
-  const q=E.ov[c.i];return'<h3>'+(q.k=='img'?'🖼️ صورة':'🎞️ مقطع')+' '+(c.i+1)+'</h3><h3>الحجم</h3><input type="range" id="osz" min="10" max="100" value="'+Math.round(q.s*100)+'"><div class="li" style="margin-top:12px">من '+num('t0',q.t0)+' إلى '+num('t1',q.t1,.3)+' ث</div><div class="row" style="margin-top:12px">'+sta+stop+del+'</div><p class="hint">جرّو فالشاشة باش تحرّكو، وقرّص بصبعين باش تكبّرو.</p>'}
+  if(c.k=='v'){const q=E.cl[c.i],L=cd(q);
+    let h='<h3>'+(q.k=='vid'?'🎬 فيديو':q.k=='img'?'🖼️ صورة':'🎨 خلفية')+' '+(c.i+1)+' من '+E.cl.length+' · '+L.toFixed(1)+' ث</h3>';
+    if(q.k!='vid')h+='<div class="li">المدة '+num('len',q.len,.5)+' ث</div><div class="row" style="margin-top:12px">'+CHS('cdur',[[-5,'➖ 5'],[-1,'➖ 1'],[1,'➕ 1'],[5,'➕ 5'],[10,'➕ 10']],'x')+'</div>';
+    h+='<div class="row" style="margin-top:12px">'+sta+stop+(q.k=='vid'?'<button class="chip" data-a="cfull">↺ كامل</button>':'')+'</div>';
+    if(q.k=='vid')h+='<h3>السرعة</h3><div class="row">'+CHS('csp',[[.5,'0.5×'],[1,'1×'],[1.5,'1.5×'],[2,'2×']],q.sp)+'</div><h3>صوت الفيديو</h3><input type="range" id="vl" min="0" max="100" value="'+Math.round(q.vl*100)+'">';
+    if(q.k=='col')h+='<h3>الخلفية</h3><div class="bgs">'+Object.keys(BG).map(b=>'<button class="pb'+(q.bg==b?' sel':'')+'" data-a="cbg" data-v="'+b+'"><i style="background:'+bgCss(b)+'"></i>'+BG[b][0]+'</button>').join('')+'</div>';
+    else h+='<h3>العرض</h3><div class="row">'+CHS('cfit',[['cover','ملء الشاشة'],['contain','كامل بدون قص']],q.fit)+'</div>';
+    h+='<h3>فلتر</h3><div class="row">'+CHS('cfl',FLS,q.fl)+'</div><h3>مؤثرات</h3><div class="row">'+chip('ctx','','🌫️ ظهور واختفاء تدريجي',q.tx)+(q.k!='col'?chip('ckb','','🔍 تكبير بطيء',q.kb):'')+'</div>'
+    +'<h3>الترتيب</h3><div class="row">'+chip('cmv',-1,'⬅️ قبل',0)+chip('cmv',1,'➡️ بعد',0)+'<button class="chip" data-a="csplit">🔀 قسّم هنا</button><button class="chip" data-a="cdup">📑 نسخ</button><button class="chip" data-a="cdel">🗑 حيّد</button></div><p class="hint">جرّ اللقطة فالتايملاين على اليمين أو اليسار باش تبدّل ترتيبها، وجرّ حافتها باش تنقص أو تزيد المدة.</p>';
+    return h}
+  if(c.k=='a'){const q=E.au[c.i];return'<h3>'+esc(q.name)+'</h3><div class="li">يبدأ '+num('start',q.start)+' المدة '+num('len',q.len,.3)+' ث</div><h3>الصوت</h3><input type="range" id="vl" min="0" max="100" value="'+Math.round(q.vl*100)+'"><div class="row" style="margin-top:12px">'+sta+stop+del+'</div><p class="hint">جرّ وسط الصوت باش تحرّكو، وجرّ الحافة باش تقصّو. حط المؤشر فالمكان اللي بغيتي وضغط «ابدأ/وقّف هنا».</p>'}
+  const q=E.ov[c.i];
+  if(q.k=='txt')return'<h3>🔤 نص</h3><input id="otx" class="ti" value="'+esc(q.txt)+'"><h3>اللون</h3><div class="row">'+['#ffffff','#f5c04a','#ff5d7a','#22d3ee','#111111'].map(x=>'<button class="sw'+(q.col==x?' on':'')+'" style="background:'+x+'" data-a="otc" data-v="'+x+'"></button>').join('')+chip('otb','','⬛ خلفية',q.bg)+'</div><h3>الحجم</h3><input type="range" id="osz" min="30" max="300" value="'+Math.round(q.s*100)+'"><div class="li" style="margin-top:12px">من '+num('t0',q.t0)+' إلى '+num('t1',q.t1,.3)+' ث</div><div class="row" style="margin-top:12px">'+sta+stop+del+'</div><p class="hint">جرّو فالشاشة باش تحرّكو، وقرّص بصبعين باش تكبّرو.</p>';
+  return'<h3>'+(q.k=='img'?'🖼️ صورة':'🎞️ مقطع')+' '+(c.i+1)+'</h3><h3>الحجم</h3><input type="range" id="osz" min="10" max="100" value="'+Math.round(q.s*100)+'"><div class="li" style="margin-top:12px">من '+num('t0',q.t0)+' إلى '+num('t1',q.t1,.3)+' ث</div><div class="row" style="margin-top:12px">'+sta+stop+del+'</div><p class="hint">جرّو فالشاشة باش تحرّكو، وقرّص بصبعين باش تكبّرو.</p>'}
 function skHtml(){const K=E.sk,sk=E.cur&&E.cur.k=='s'?K.segs[E.cur.i]:null;
   let h='<div class="row"><button class="btn p" data-a="skadd" style="flex:1">🧍 إضافة ستيكرمان</button><button class="btn r" data-a="skdel">🗑 حذف</button></div>';
   if(!K.segs.length)return h+'<p class="hint">غادي يبان فوق الفيديو من الثانية اللي فين كاين المؤشر ل 3 ثواني، وتقدر تطوّل أو تقصّر المدة بسحب حافتو فالتايملاين.</p>';
@@ -673,58 +755,91 @@ function skHtml(){const K=E.sk,sk=E.cur&&E.cur.k=='s'?K.segs[E.cur.i]:null;
   else{
     h+='<h3>المدة</h3><div class="li">من '+num('t0',sk.t0)+' إلى '+num('t1',sk.t1,.3)+' ث</div><div class="row" style="margin-top:12px">'+chip('skdur',-1,'➖ 1ث',0)+chip('skdur',1,'➕ 1ث',0)+'<button class="chip" data-a="cin">✂️ ابدأ من هنا</button><button class="chip" data-a="cout">✂️ وقّف هنا</button><button class="chip" data-a="sksplit">🔀 قسّم هنا</button>'+chip('skd','','🗑 حيّد',0)+'</div>'
     +'<h3>الكلام</h3><div class="row">'+chip('skt',1,'🗣️ يتكلم',sk.k==1)+chip('skt',0,'🤐 ساكت',sk.k==0)+'</div>'
-    +'<h3>التعبير / الحركة</h3><div class="row" style="margin-bottom:12px">'+chip('skfrom','','✂️ التغيير من مكان المؤشر',K.from)+'</div><div class="grid">'+P.map((p,i)=>'<button class="pb'+(sk.p==i?' sel':'')+'" data-a="skp" data-v="'+i+'"><i>'+p.e+'</i>'+p.n+'</button>').join('')+'</div><p class="hint">حط المؤشر وسط المقطع واختار تعبير آخر (مثلا من مشي إلى كلام أو ضحك): غادي يتقسم المقطع ويتبدّل التعبير من المؤشر. طفّي «التغيير من مكان المؤشر» إلى بغيتي تبدّل المقطع كامل.</p>'}
-  return h+'<h3>الحجم</h3><input type="range" id="sksz" min="20" max="150" value="'+Math.round(K.zoom*100)+'"><div class="row" style="margin-top:12px">'+chip('skfl','','↔️ قلب',K.flip)+'</div><h3>اللون</h3><div class="row">'+COLS.map(c=>'<button class="sw'+(K.col==c?' on':'')+'" style="background:'+c+'" data-a="skc" data-v="'+c+'"></button>').join('')+'</div>'}
+    +'<h3>التعبير / الحركة</h3><div class="row" style="margin-bottom:12px">'+chip('skfrom','','✂️ التغيير من مكان المؤشر (تعبير، حجم، مكان)',K.from)+'</div><div class="grid">'+P.map((p,i)=>'<button class="pb'+(sk.p==i?' sel':'')+'" data-a="skp" data-v="'+i+'"><i>'+p.e+'</i>'+p.n+'</button>').join('')+'</div><p class="hint">حط المؤشر وسط المقطع واختار تعبير آخر (مثلا من مشي إلى كلام أو ضحك): غادي يتقسم المقطع ويتبدّل التعبير من المؤشر. طفّي «التغيير من مكان المؤشر» إلى بغيتي تبدّل المقطع كامل.</p>'}
+  return h+(sk?'<h3>الحجم</h3><input type="range" id="sksz" min="15" max="250" value="'+Math.round(sk.z*100)+'"><div class="row" style="margin-top:12px">'+chip('skfl','','↔️ قلب',sk.f)+'</div><p class="hint">جرّ الإطار فالشاشة باش تحرّك الستيكرمان، وجرّ الدواير لي فالزوايا باش تكبّرو أو تصغّرو. حط المؤشر وسط المقطع قبل ما تغيّر باش يتحفظ التغيير من داك اللحظة (مثلا يهدر 3 ثواني وبعدها يكبر).</p>':'')+'<h3>اللون</h3><div class="row">'+COLS.map(c=>'<button class="sw'+(K.col==c?' on':'')+'" style="background:'+c+'" data-a="skc" data-v="'+c+'"></button>').join('')+'</div>'}
+async function fillRl(){let l=[];try{l=await libAll()}catch(e){}l.sort((a,b)=>b.t-a.t);const el=$('#rl');if(!el||!E||etab!='clips')return;
+  el.innerHTML=l.length?l.map(o=>'<div class="li" style="margin-bottom:8px"><b>'+esc(o.name)+'</b><button class="btn p" style="min-height:40px" data-a="addrec" data-v="'+o.id+'">➕ أضف</button></div>').join(''):'<p class="hint">ما كاين حتى فيديو مسجّل.</p>'}
 function erender(){
   if(!E)return;let h='';
-  if(etab=='add')h='<button class="btn p" data-a="addau" style="width:100%">🎵 إضافة صوت من الملفات</button><div class="row" style="margin-top:12px"><button class="btn p" data-a="addimg" style="flex:1">🖼️ صورة</button><button class="btn p" data-a="addclip" style="flex:1">🎞️ مقطع</button></div><div class="row" style="margin-top:12px"><button class="btn p" data-a="skadd" style="flex:1">🧍 إضافة ستيكرمان</button><button class="btn r" data-a="skdel">🗑 حذف</button></div><p class="hint">كل عنصر كيبان فالتايملاين على حساب مدتو: جرّو باش تحرّكو، وجرّ حافتو باش تنقص أو تزيد المدة.</p>';
+  if(etab=='clips')h='<div class="row"><button class="btn p" data-a="cav" style="flex:1">🎬 إضافة فيديو</button><button class="btn p" data-a="cai" style="flex:1">🖼️ إضافة صورة</button></div><div class="row" style="margin-top:12px"><button class="btn'+(E.rl?' on':'')+'" data-a="crl" style="flex:1">📼 من الفيديوهات المسجّلة</button></div><div id="rl" style="margin-top:12px"></div><h3>خلفية جاهزة كلقطة</h3><div class="row">'+Object.keys(BG).map(b=>'<button class="chip" data-a="addbg" data-v="'+b+'">'+BG[b][0]+'</button>').join('')+'</div><h3>أبعاد الفيديو</h3><div class="row">'+CHS('fmt',(E.cl[0].k=='vid'?[['o','الأصلي']]:[]).concat([['p','9:16 📱'],['l','16:9 🖥'],['s','1:1']]),E.fm)+'</div><p class="hint">اللقطات كتتشغل بالتتابع. اضغط على لقطة فالتايملاين باش تغيّر مدتها (الصورة تقدر توصل 15 أو 20 ثانية وأكثر)، تضيف فلتر، سرعة أو انتقال.</p>';
+  if(etab=='add')h='<button class="btn p" data-a="addau" style="width:100%">🎵 إضافة صوت من الملفات</button><div class="row" style="margin-top:12px"><button class="btn p" data-a="addimg" style="flex:1">🖼️ صورة</button><button class="btn p" data-a="addclip" style="flex:1">🎞️ مقطع</button></div><div class="row" style="margin-top:12px"><button class="btn p" data-a="addtx" style="flex:1">🔤 إضافة نص / عنوان</button></div><div class="row" style="margin-top:12px"><button class="btn p" data-a="skadd" style="flex:1">🧍 إضافة ستيكرمان</button><button class="btn r" data-a="skdel">🗑 حذف</button></div><p class="hint">كل عنصر كيبان فالتايملاين على حساب مدتو: جرّو باش تحرّكو، وجرّ حافتو باش تنقص أو تزيد المدة.</p>';
   if(etab=='ed')h=edHtml();if(etab=='sk')h=skHtml();
   const sc=$('#ebody').scrollTop;$('#ebody').innerHTML=h;$('#ebody').scrollTop=sc;
+  if(etab=='clips'&&E.rl)fillRl();
 }
 const pick=(k,i)=>{E.cur={k,i};etab='ed';etabs();erender();tlRender()};
-$('#ebody').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||!E)return;const a=b.dataset.a,v=b.dataset.v,c=E.cur,t=E.v.currentTime,K=E.sk;
+$('#ebody').onclick=async e=>{const b=e.target.closest('[data-a]');if(!b||!E)return;const a=b.dataset.a,v=b.dataset.v,c=E.cur,t=E.v.currentTime,K=E.sk,q=c&&c.k=='v'?E.cl[c.i]:null;
   if(a=='addau')return $('#iafile').click();
   if(a=='addimg')return $('#iifile').click();
   if(a=='addclip')return $('#icfile').click();
+  if(a=='cav')return $('#ivfile').click();
+  if(a=='cai')return $('#cifile').click();
+  if(a=='crl'){E.rl^=1;return erender()}
+  if(a=='addrec'){const o=await libGet(+v);if(o&&E){try{addCl([await loadVid(o.blob,o.name,o.dur)])}catch(x){toast('الفيديو ما تحمّلش')}}return}
+  if(a=='addbg')return addCl([{k:'col',name:BG[v][0],bg:v,len:5,fit:'cover',fl:'',tx:0,kb:0}]);
+  if(a=='fmt'){setFm(v);return erender()}
+  if(a=='addtx'){const t0=Math.floor(t*10)/10;E.ov.push({k:'txt',txt:'اكتب هنا',x:.5,y:.2,s:1,col:'#ffffff',bg:1,t0,t1:Math.min(E.dur,t0+3)});return pick('o',E.ov.length-1)}
+  if(a=='otc'){E.ov[c.i].col=v;return erender()}
+  if(a=='otb'){E.ov[c.i].bg^=1;return erender()}
   if(a=='skadd')return skAdd();
-  if(a=='skfl'){K.flip^=1;return erender()}
+  if(a=='skfl')return skEdit(x=>x.f^=1);
   if(a=='skfrom'){K.from^=1;return erender()}
-  if(a=='skp')return skApply(q=>q.p=+v);
-  if(a=='skt')return skApply(q=>q.k=+v);
+  if(a=='skp')return skApply(x=>x.p=+v);
+  if(a=='skt')return skApply(x=>x.k=+v);
   if(a=='sksplit')return skSplit();
-  if(a=='skdur'){if(c&&c.k=='s'){const q=K.segs[c.i];q.t1=cl(r1(q.t1+ +v),q.t0+.3,E.dur)}erender();return tlRender()}
-  if(a=='skdel'){const q=(c&&c.k=='s'&&K.segs[c.i])||skAt(t);if(!q)return toast('ما كاين حتى ستيكرمان محدّد');K.segs.splice(K.segs.indexOf(q),1);E.cur=null;toast('تحذف ✅');erender();return tlRender()}
+  if(a=='skdur'){if(c&&c.k=='s'){const x=K.segs[c.i];x.t1=cl(r1(x.t1+ +v),x.t0+.3,E.dur)}erender();return tlRender()}
+  if(a=='skdel'){const x=(c&&c.k=='s'&&K.segs[c.i])||skAt(t);if(!x)return toast('ما كاين حتى ستيكرمان محدّد');K.segs.splice(K.segs.indexOf(x),1);E.cur=null;toast('تحذف ✅');erender();return tlRender()}
   if(a=='skd'){if(c&&c.k=='s')K.segs.splice(c.i,1);E.cur=null;erender();return tlRender()}
   if(a=='skc'){K.col=v;return erender()}
-  if(a=='cfull'){E.in=0;E.out=E.dur}
-  if(a=='cin'&&c){if(c.k=='v')E.in=cl(r1(t),0,E.out-.5);
-    if(c.k=='a'){const q=E.tr[c.i],nd=cl(r1(t)-q.start,0,q.len-.3);q.start=r1(q.start+nd);q.off=(q.off||0)+nd;q.len=r1(q.len-nd)}
-    if(c.k=='o'){const q=E.ov[c.i];q.t0=cl(r1(t),0,q.t1-.3)}
-    if(c.k=='s'){const q=K.segs[c.i];q.t0=cl(r1(t),0,q.t1-.3);skSort(q)}}
-  if(a=='cout'&&c){if(c.k=='v')E.out=cl(r1(t),E.in+.5,E.dur);if(c.k=='a'){const q=E.tr[c.i];q.len=cl(r1(t-q.start),.3,(q.max||99)-(q.off||0))}if(c.k=='o'){const q=E.ov[c.i];q.t1=cl(r1(t),q.t0+.3,E.dur)}if(c.k=='s'){const q=K.segs[c.i];q.t1=cl(r1(t),q.t0+.3,E.dur)}}
-  if(a=='del'&&c){if(c.k=='a'){E.tr.splice(c.i,1)[0].el.pause()}if(c.k=='o'){const q=E.ov.splice(c.i,1)[0];q.el.pause&&q.el.pause()}E.cur=null}
+  if(q){
+    if(a=='csp'){q.sp=+v;lay()}
+    if(a=='cfit')q.fit=v;
+    if(a=='cfl')q.fl=v;
+    if(a=='ctx')q.tx^=1;
+    if(a=='ckb')q.kb^=1;
+    if(a=='cbg')q.bg=v;
+    if(a=='cfull'){q.in=0;q.out=q.sd;lay()}
+    if(a=='cdur'){q.len=r1(cl(q.len+ +v,.5,600));lay()}
+    if(a=='cmv'){const j=c.i+ +v;if(j>=0&&j<E.cl.length){E.cl.splice(c.i,1);E.cl.splice(j,0,q);c.i=j;lay()}}
+    if(a=='cdup'){E.cl.splice(c.i+1,0,cloneClip(q));c.i++;lay()}
+    if(a=='cdel'){if(E.cl.length<2)return toast('خلّي لقطة وحدة على الأقل');const d=E.cl.splice(c.i,1)[0];d.el.pause&&d.el.pause();c.i=Math.min(c.i,E.cl.length-1);lay(1)}
+    if(a=='csplit'){const L=cd(q),lt=t-q.s0;if(lt<.3||lt>L-.3)return toast('حط المؤشر وسط اللقطة');const n=cloneClip(q);if(q.k=='vid'){const s=r1(q.in+lt*q.sp);n.in=s;q.out=s}else{q.len=r1(lt);n.len=r1(L-lt)}E.cl.splice(c.i+1,0,n);c.i++;lay()}
+    if(a=='cin'){const L=cd(q),lt=t-q.s0;if(lt<=0||lt>L-.3)return toast('حط المؤشر داخل اللقطة');if(q.k=='vid')q.in=r1(q.in+lt*q.sp);else q.len=r1(L-lt);lay()}
+    if(a=='cout'){const lt=t-q.s0;if(lt<.3||lt>cd(q))return toast('حط المؤشر داخل اللقطة');if(q.k=='vid')q.out=r1(q.in+lt*q.sp);else q.len=r1(lt);lay()}
+  }
+  if(a=='cin'&&c){if(c.k=='a'){const x=E.au[c.i],nd=cl(r1(t)-x.start,0,x.len-.3);x.start=r1(x.start+nd);x.off=(x.off||0)+nd;x.len=r1(x.len-nd)}
+    if(c.k=='o'){const x=E.ov[c.i];x.t0=cl(r1(t),0,x.t1-.3)}
+    if(c.k=='s'){const x=K.segs[c.i];x.t0=cl(r1(t),0,x.t1-.3);skSort(x)}}
+  if(a=='cout'&&c){if(c.k=='a'){const x=E.au[c.i];x.len=cl(r1(t-x.start),.3,(x.max||99)-(x.off||0))}if(c.k=='o'){const x=E.ov[c.i];x.t1=cl(r1(t),x.t0+.3,E.dur)}if(c.k=='s'){const x=K.segs[c.i];x.t1=cl(r1(t),x.t0+.3,E.dur)}}
+  if(a=='del'&&c){if(c.k=='a'){E.au.splice(c.i,1)[0].el.pause()}if(c.k=='o'){const x=E.ov.splice(c.i,1)[0];x.el.pause&&x.el.pause()}E.cur=null}
   erender();tlRender()};
-$('#ebody').oninput=e=>{if(!E)return;const t=e.target,v=t.value,c=E.cur;
-  if(t.id=='vl')E.tr[c.k=='v'?0:c.i].vl=v/100;
+$('#ebody').oninput=e=>{if(!E)return;E.hb=performance.now();const t=e.target,v=t.value,c=E.cur;
+  if(t.id=='vl'&&c){if(c.k=='v')E.cl[c.i].vl=v/100;else if(c.k=='a')E.au[c.i].vl=v/100}
   if(t.id=='osz')E.ov[c.i].s=v/100;
-  if(t.id=='sksz')E.sk.zoom=v/100;
-  if(t.dataset.f&&c){const q=c.k=='a'?E.tr[c.i]:c.k=='s'?E.sk.segs[c.i]:E.ov[c.i];q[t.dataset.f]=Math.max(0,+v||0);tlRender()}};
+  if(t.id=='otx'){E.ov[c.i].txt=v;tlRender()}
+  if(t.id=='sksz')skEdit(x=>x.z=v/100,1);
+  if(t.dataset.f&&c){if(c.k=='v'){E.cl[c.i].len=Math.max(.5,+v||.5);lay()}else{const x=c.k=='a'?E.au[c.i]:c.k=='s'?E.sk.segs[c.i]:E.ov[c.i];x[t.dataset.f]=Math.max(0,+v||0)}tlRender()}};
 $('#iafile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f||!E)return;const x=EA(),a=new Audio(URL.createObjectURL(f)),g=ac.createGain();a.preload='auto';ac.createMediaElementSource(a).connect(g);g.connect(x.g);
-  const q={name:'🎵 '+f.name.slice(0,14),el:a,g,start:Math.floor(E.v.currentTime*10)/10,off:0,len:Math.max(.3,E.dur-E.v.currentTime),max:99,vl:1};E.tr.push(q);
-  a.onloadedmetadata=()=>{if(isFinite(a.duration)){q.max=a.duration;q.len=Math.min(a.duration,Math.max(.3,E.dur-q.start));tlRender();erender()}};toast('تزاد الصوت ✅');pick('a',E.tr.length-1)};
+  const q={name:'🎵 '+f.name.slice(0,14),el:a,g,start:Math.floor(E.v.currentTime*10)/10,off:0,len:Math.max(.3,E.dur-E.v.currentTime),max:99,vl:1};E.au.push(q);
+  a.onloadedmetadata=()=>{if(isFinite(a.duration)){q.max=a.duration;q.len=Math.min(a.duration,Math.max(.3,E.dur-q.start));tlRender();erender()}};toast('تزاد الصوت ✅');pick('a',E.au.length-1)};
 $('#iifile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f||!E)return;const im=new Image();
   im.onload=()=>{const t0=Math.floor(E.v.currentTime*10)/10;E.ov.push({k:'img',el:im,x:.5,y:.5,s:.4,t0,t1:Math.min(E.dur,t0+5)});pick('o',E.ov.length-1)};im.onerror=()=>toast('الصورة ما تحمّلاتش');im.src=URL.createObjectURL(f)};
 $('#icfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f||!E)return;const m=document.createElement('video');m.muted=true;m.loop=true;m.playsInline=true;
   m.onloadedmetadata=()=>{const t0=Math.floor(E.v.currentTime*10)/10;E.ov.push({k:'vid',el:m,x:.5,y:.5,s:.5,t0,t1:Math.min(E.dur,t0+(isFinite(m.duration)?m.duration:5))});pick('o',E.ov.length-1)};m.onerror=()=>toast('المقطع ما تحمّلش');m.src=URL.createObjectURL(f)};
+let wl=null;
+$('#svc').onclick=()=>{if(E&&E.mr){E.cancel=1;E.v.pause();if(E.mr.state=='recording')E.mr.stop()}};
 $('#eexp').onclick=async()=>{
-  if(!E||E.mr)return;if(!window.MediaRecorder)return toast('المتصفح ما كيدعمش التسجيل');
-  const v=E.v;v.pause();if(Math.abs(v.currentTime-E.in)>.05)await Promise.race([wait(v,'onseeked',()=>v.currentTime=E.in),tmo(1500)]);
+  if(!E||E.mr)return;if(!window.MediaRecorder)return toast('المتصفح ما كيدعمش الحفظ');
+  hcommit();const ex=E,v=E.v;v.pause();v.currentTime=0;ex.cancel=0;$('#svb').style.width='0%';$('#svt').textContent='كنحضّر المقطع...';$('#sav').hidden=false;await tmo(500);
+  try{if(navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){}
   const x=EA(),st=ec.captureStream(30);x.d.stream.getAudioTracks().forEach(t=>st.addTrack(t));
-  const mt=['video/mp4;codecs=avc1','video/webm;codecs=vp9','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'',ch=[],nm=E.name,dur=Math.round(E.out-E.in);
-  const mr=new MediaRecorder(st,mt?{mimeType:mt,videoBitsPerSecond:8e6}:{});E.mr=mr;mr.ondataavailable=q=>q.data.size&&ch.push(q.data);
-  mr.onstop=()=>{const type=mr.mimeType||'video/webm',bl=new Blob(ch,{type});if(E)E.mr=null;$('#eexp').textContent='⬇️ تصدير';
+  const mt=['video/mp4;codecs=avc1','video/webm;codecs=vp9','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'',ch=[],nm=ex.name,dur=Math.round(ex.dur);
+  const mr=new MediaRecorder(st,mt?{mimeType:mt,videoBitsPerSecond:8e6}:{});mr.ondataavailable=q=>q.data.size&&ch.push(q.data);
+  mr.onstop=()=>{$('#sav').hidden=true;try{wl&&wl.release()}catch(e){}wl=null;ex.mr=null;$('#eexp').textContent='💾 حفظ المقطع';
+    if(ex.cancel){toast('تلغى الحفظ');return}
+    const type=mr.mimeType||'video/webm',bl=new Blob(ch,{type});
     save(bl,'edited.'+(type.includes('mp4')?'mp4':'webm'));libAdd({id:Date.now(),name:'✂️ '+nm.replace(/^✂️ /,'').slice(0,30),t:Date.now(),blob:bl,dur}).catch(()=>{})};
-  mr.start(250);A();v.play();toast('كنصدّر الفيديو... خلّي الشاشة مفتوحة');
+  ex.mr=mr;mr.start(250);A();v.play()
 };
 
 size();rows();tabs();requestAnimationFrame(loop);
